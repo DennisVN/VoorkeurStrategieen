@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionnaire</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <h1>Mijn Voorkeurstrategieën</h1>
+
+    <h3>Welke score past het beste bij jou?</h3>
+
+    <h4>4: Herken ik heel goed: dit doe ik vaak en/of hier ben ik goed in.</h4>
+    <h4>3: Herken ik wel: dit doe ik af en toe en/of lukt me wel.</h4>
+    <h4>2: Herken ik minder: dit doe ik niet vaak en/of kan ik niet zo goed.</h4>
+    <h4>1: Herken ik niet: dit doe ik (bijna) nooit en/of kan ik niet.</h4>
+
+    <div id="questions"></div>
+
+    <h2>Profielen</h2>
+
+    <div id="classScores">
+        <div>Kalmeren/De-escaleren: <span id="class-kalmeren">0</span></div>
+        <div>Confronteren: <span id="class-confronteren">0</span></div>
+        <div>Hulp halen: <span id="class-hulp">0</span></div>
+        <div>Humor gebruiken: <span id="class-humor">0</span></div>
+        <div>Ontwijken/negeren: <span id="class-ontwijken">0</span></div>
+        <div>Tegenagressie: <span id="class-tegenagressie">0</span></div>
+    </div>
+
+    <div id="total">Totale score: 0 / 96</div>
+
+    <button onclick="saveScores()">Save Scores</button>
+
+    <script>
+
+        // Store all question scores here
+        let scores = {};
+
+        // Create 24 questions
+        const questions = [
+            "Ik doe net of het me niet raakt.",
+            "Ik weet wanneer ik er niet tegenin moet gaan, maar eerst moet luisteren.",
+            "Ik kan kritiek geven verpakt in humor, zodat het niet te hard aankomt.",
+            "Ik weet waar mijn grens ligt en reageer als iemand erover gaat.",
+            "Ik sla met hetzelfde wapen terug en pak ze hard aan.",
+            "Ik laat zien dat ik kwaad of geraakt ben.",
+            "Ik haal iemand erbij die die me kan helpen.",
+            "Ik laat iemand eerst uitrazen voor ik zelf reageer.",
+            "Ik laat via een grapje merken dat ze niet met mijn voeten moeten spelen.",
+            "Ik begrijp waarom de ander kwaas is, iik kan me meestal heel goed inleven.",
+            "Ik kan zo'n draai aan de situatie geven dat iedereen moet lachen.",
+            "Ik kan iemand heel fijntjes onderuit halen.",
+            "Ik weet niet wat ik moet doen, dus daarom doe ik niets.",
+            "Ik merk pas veel te laat dat iemand over mijn grens ging.",
+            "Ik zoek iemand die me goede raad geeft over wat ik moet doen.",
+            "Ik probeer de confrontatie te vermijden",
+            "Ik kan iemand bedaren met een grapje.",
+            "Het lucht op om er met iemand anders over te praten.",
+            "Ik kan de ander wel tot rust brengen.",
+            "Wanneer ik er tegening ga, maak ik het nog erger.",
+            "Ik zeg duidelijk wat me stoort.",
+            "Ik heb mijn kwaadheid niet onder controle.",
+            "Ik schaam me niet om hulp te vragen.",
+            "Ik kom op voor mijn mening."
+        ];
+
+
+        // Generate the HTML
+        const container = document.getElementById("questions");
+
+        questions.forEach((question, index) => {
+
+            const questionNumber = index + 1;
+
+            scores[questionNumber] = 0;
+
+            const div = document.createElement("div");
+            div.className = "question";
+
+            div.innerHTML = `
+                <label>${questionNumber}. ${question}</label>
+
+                <select id="score-${questionNumber}"
+                    onchange="updateScore(${questionNumber})">
+
+                    <option value="0">0 - Maak een keuze</option>
+                    <option value="1">1 - Herken ik niet</option>
+                    <option value="2">2 - Herken ik minder</option>
+                    <option value="3">3 - Herken ik wel</option>
+                    <option value="4">4 - Herken ik heel goed</option>
+                </select>
+            `;
+
+            container.appendChild(div);
+        });
+
+        // Update individual score
+        function updateScore(questionNumber) {
+            const value = document.getElementById(
+                `score-${questionNumber}`
+            ).value;
+
+            scores[questionNumber] = Number(value);
+
+            updateTotal();
+            updateClassScores();
+        }
+
+        // Define the six classes and their corresponding questions
+        const classes = {
+            "Kalmeren/De-escaleren": {
+                questions: [2, 8, 10, 19],
+                element: "class-kalmeren"
+            },
+
+            "Confronteren": {
+                questions: [4, 6, 21, 24],
+                element: "class-confronteren"
+            },
+
+            "Hulp halen": {
+                questions: [7, 15, 18, 23],
+                element: "class-hulp"
+            },
+
+            "Humor gebruiken": {
+                questions: [3, 9, 11, 17],
+                element: "class-humor"
+            },
+
+            "Ontwijken/negeren": {
+                questions: [1, 13, 14, 16],
+                element: "class-ontwijken"
+            },
+
+            "Tegenagressie": {
+                questions: [5, 12, 20, 22],
+                element: "class-tegenagressie"
+            }
+        };
+
+        function updateClassScores() {
+
+            Object.values(classes).forEach(classInfo => {
+
+                const classTotal = classInfo.questions.reduce(
+                    (sum, questionNumber) => {
+                        return sum + (scores[questionNumber] || 0);
+                    },
+                    0
+                );
+
+                document.getElementById(classInfo.element).textContent =
+                    classTotal;
+            });
+        }
+
+        // Calculate total score
+        function updateTotal() {
+
+            const total = Object.values(scores).reduce(
+                (sum, score) => sum + score, 0
+            );
+
+            document.getElementById("total").textContent =
+                `Total score: ${total} / 96`;
+        }
+
+        // Save scores to browser storage
+        function saveScores() {
+
+            localStorage.setItem(
+                "questionnaireScores",
+                JSON.stringify(scores)
+            );
+
+            // Also save the calculated class scores
+            const classScores = {};
+
+            Object.entries(classes).forEach(([className, classInfo]) => {
+
+                classScores[className] = classInfo.questions.reduce(
+                    (sum, questionNumber) =>
+                        sum + (scores[questionNumber] || 0),
+                    0
+                );
+
+            });
+
+                localStorage.setItem(
+                    "questionnaireClassScores",
+                    JSON.stringify(classScores)
+                );
+
+                alert("Scores saved successfully!");
+            }
+
+        // Load previously saved scores
+        function loadScores() {
+
+            // Clear previously saved scores
+            localStorage.removeItem("questionnaireScores");
+            localStorage.removeItem("questionnaireClassScores");
+
+            // Reset all question scores
+            questions.forEach((question, index) => {
+                const questionNumber = index + 1;
+
+                scores[questionNumber] = 0;
+
+                document.getElementById(`score-${questionNumber}`).value = 0;
+            });
+
+            // Reset displayed totals
+            updateTotal();
+            updateClassScores();
+        }
+
+        // Load saved data when page opens
+        loadScores();
+
+    </script>
+
+</body>
+</html>
